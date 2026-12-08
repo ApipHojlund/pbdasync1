@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AkademikKu - Sistem Informasi Akademik</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body { margin: 0; padding: 24px; background: #f1f5f9; color: #1e293b; }
+    .container { max-width: 1120px; margin: auto; }
+    header { margin-bottom: 20px; }
+    header h1 { margin: 0; color: #1e3a5f; }
+    header p { margin: 4px 0 0; color: #64748b; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card, .panel { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .panel { margin-bottom: 20px; }
+    .card span { font-size: 13px; color: #64748b; }
+    .card h2 { margin: 6px 0 0; color: #2563eb; font-size: 28px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    input, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #475569; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #1e3a5f; color: #fff; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .sb { background: #dcfce7; color: #166534; }
+    .bk { background: #dbeafe; color: #1e40af; }
+    .ev { background: #fee2e2; color: #991b1b; }
+    .alert { display: none; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }
+    .alert.ok { display: block; background: #dcfce7; color: #166534; }
+    .alert.err { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>AkademikKu Dashboard</h1>
+    <p>Idris Abdul Kayyis | NIM 152025088 | Kelas B | Role role_dosen_wali_d</p>
+  </header>
+
+  <div id="statusBox" class="alert"></div>
+
+  <div class="cards">
+    <div class="card"><span>Total Mahasiswa</span><h2 id="total">-</h2></div>
+    <div class="card"><span>Rata-rata IPK</span><h2 id="rata">-</h2></div>
+    <div class="card"><span>IPK Tertinggi</span><h2 id="tertinggi">-</h2></div>
+    <div class="card"><span>IPK Terendah</span><h2 id="terendah">-</h2></div>
+    <div class="card"><span>Total SKS</span><h2 id="totalSks">-</h2></div>
+  </div>
+
+  <div class="panel">
+    <h3>Data Mahasiswa (View, Procedure, dan Function)</h3>
+    <div class="toolbar">
+      <input id="cariNama" placeholder="Cari NIM atau nama mahasiswa...">
+      <button onclick="muatMahasiswa()">Cari</button>
+      <button class="secondary" onclick="document.getElementById('cariNama').value=''; muatMahasiswa()">Reset</button>
+    </div>
+    <table>
+      <thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Angkatan</th><th>IPK</th><th>Kategori</th></tr></thead>
+      <tbody id="tblMhs"></tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Analitik Prodi Asesmen (min 3 atau rata-rata IPK >= 3.35)</h3>
+      <table>
+        <thead><tr><th>Prodi</th><th>Jumlah</th><th>Rata-rata</th><th>IPK Tertinggi</th></tr></thead>
+        <tbody id="tblAnalitik"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Mahasiswa di Bawah Rata-rata Kampus</h3>
+      <table>
+        <thead><tr><th>NIM</th><th>Nama</th><th>IPK</th><th>Status</th></tr></thead>
+        <tbody id="tblStatus"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Pencarian Laporan KRS (View dan Stored Procedure)</h3>
+    <div class="toolbar">
+      <input id="cariKrs" placeholder="Cari nama, NIM, atau kode MK...">
+      <button onclick="muatCariKrs()">Cari KRS</button>
+    </div>
+    <table>
+      <thead><tr><th>NIM</th><th>Mahasiswa</th><th>Mata Kuliah</th><th>SKS</th><th>Nilai</th></tr></thead>
+      <tbody id="tblCariKrs"></tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Pengisian 2 Mata Kuliah KRS (Transaction)</h3>
+      <div class="toolbar">
+        <input id="krsNim" placeholder="NIM (241008)" style="width:120px">
+        <input id="krsMk1" placeholder="MK 1 (IF101)" style="width:110px">
+        <input id="krsMk2" placeholder="MK 2 (IF102)" style="width:110px">
+        <button onclick="simpanKrs()">Simpan KRS</button>
+      </div>
+      <table>
+        <thead><tr><th>NIM</th><th>Mahasiswa</th><th>Mata Kuliah</th><th>SKS</th></tr></thead>
+        <tbody id="tblKrs"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Ubah IPK dan Audit Log (Trigger Otomatis)</h3>
+      <div class="toolbar">
+        <input id="updNim" placeholder="NIM (231001)" style="width:120px">
+        <input id="updIpk" type="number" step="0.01" min="0" max="4" placeholder="IPK Baru" style="width:110px">
+        <button onclick="ubahIpk()">Update IPK</button>
+      </div>
+      <table>
+        <thead><tr><th>NIM</th><th>IPK Lama</th><th>IPK Baru</th><th>Waktu</th></tr></thead>
+        <tbody id="tblLog"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const api = async (url, opt = {}) => {
+  const res = await fetch(url, opt);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.error || 'Terjadi kesalahan server');
+  return data;
+};
+
+const notif = (msg, ok = true) => {
+  const box = document.getElementById('statusBox');
+  box.textContent = msg;
+  box.className = 'alert ' + (ok ? 'ok' : 'err');
+};
+
+const badge = (kat) => {
+  const cls = kat === 'Sangat Baik' ? 'sb' : kat === 'Baik' ? 'bk' : 'ev';
+  return '<span class="badge ' + cls + '">' + (kat || '-') + '</span>';
+};
+
+async function muatStatistik() {
+  const d = await api('/api/statistik');
+  document.getElementById('total').textContent = d.total_mahasiswa;
+  document.getElementById('rata').textContent = d.rata_rata ?? '-';
+  document.getElementById('tertinggi').textContent = d.ipk_tertinggi ?? '-';
+  document.getElementById('terendah').textContent = d.ipk_terendah ?? '-';
+  document.getElementById('totalSks').textContent = d.total_sks ?? '-';
+}
+
+async function muatMahasiswa() {
+  const q = encodeURIComponent(document.getElementById('cariNama').value);
+  const rows = await api('/api/mahasiswa?q=' + q);
+  document.getElementById('tblMhs').innerHTML = rows.map(r =>
+    '<tr><td>' + r.nim + '</td><td>' + r.nama + '</td><td>' + r.nama_prodi +
+    '</td><td>' + r.angkatan + '</td><td>' + r.ipk + '</td><td>' + badge(r.kategori) +
+    '</td></tr>'
+  ).join('') || '<tr><td colspan="6">Data tidak ditemukan</td></tr>';
+}
+
+async function muatAnalitik() {
+  const res = await api('/api/asesmen/prodi-analitik');
+  document.getElementById('tblAnalitik').innerHTML = res.data.map(r =>
+    '<tr><td>' + r.nama_prodi + '</td><td>' + r.jumlah_mahasiswa +
+    '</td><td>' + (r.rata_rata_ipk ?? '-') + '</td><td>' +
+    (r.ipk_tertinggi ?? '-') + '</td></tr>'
+  ).join('');
+}
+
+async function muatStatusMahasiswa() {
+  const res = await api('/api/asesmen/status-mahasiswa');
+  document.getElementById('tblStatus').innerHTML = res.data.map(r =>
+    '<tr><td>' + r.nim + '</td><td>' + r.nama + '</td><td>' + r.ipk +
+    '</td><td>' + badge(r.status) + '</td></tr>'
+  ).join('');
+}
+
+async function muatCariKrs() {
+  const q = document.getElementById('cariKrs').value.trim();
+  if (!q) {
+    notif('Masukkan nama, NIM, atau kode mata kuliah', false);
+    return;
+  }
+  const rows = await api('/api/asesmen/cari-krs?q=' + encodeURIComponent(q));
+  document.getElementById('tblCariKrs').innerHTML = rows.map(r =>
+    '<tr><td>' + r.nim + '</td><td>' + r.nama_mahasiswa + '</td><td>' +
+    r.nama_mk + '</td><td>' + r.sks + '</td><td>' + r.nilai + '</td></tr>'
+  ).join('') || '<tr><td colspan="5">Data tidak ditemukan</td></tr>';
+}
+
+async function muatKrs() {
+  const rows = await api('/api/krs');
+  document.getElementById('tblKrs').innerHTML = rows.slice(0, 6).map(r =>
+    '<tr><td>' + r.nim + '</td><td>' + r.nama_mahasiswa + '</td><td>' +
+    r.nama_mk + '</td><td>' + r.sks + '</td></tr>'
+  ).join('');
+}
+
+async function muatLog() {
+  const rows = await api('/api/log-ipk');
+  document.getElementById('tblLog').innerHTML = rows.slice(0, 6).map(r =>
+    '<tr><td>' + r.nim + '</td><td>' + r.ipk_lama + '</td><td>' + r.ipk_baru +
+    '</td><td>' + new Date(r.waktu).toLocaleString('id-ID') + '</td></tr>'
+  ).join('');
+}
+
+async function simpanKrs() {
+  try {
+    const res = await api('/api/krs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nim: document.getElementById('krsNim').value,
+        mk1: document.getElementById('krsMk1').value,
+        mk2: document.getElementById('krsMk2').value
+      })
+    });
+    notif(res.message, true);
+    muatKrs();
+  } catch (e) {
+    notif(e.message, false);
+  }
+}
+
+async function ubahIpk() {
+  try {
+    const nim = document.getElementById('updNim').value;
+    const ipk = document.getElementById('updIpk').value;
+    const res = await api('/api/mahasiswa/' + nim + '/ipk', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ipk })
+    });
+    notif(res.message, true);
+    await Promise.all([muatStatistik(), muatMahasiswa(), muatAnalitik(), muatStatusMahasiswa(), muatLog()]);
+  } catch (e) {
+    notif(e.message, false);
+  }
+}
+
+Promise.all([
+  muatStatistik(),
+  muatMahasiswa(),
+  muatAnalitik(),
+  muatStatusMahasiswa(),
+  muatKrs(),
+  muatLog()
+]).catch((e) => notif(e.message, false));
+</script>
+</body>
+</html>
